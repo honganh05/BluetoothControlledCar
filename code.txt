@@ -1,0 +1,111 @@
+#include <Dabble.h>
+#define CUSTOM_SETTINGS
+#define INCLUDE_GAMEPAD_MODULE
+
+void setup() {
+pinMode(13,OUTPUT);   // động cơ trái - tiến
+pinMode(12,OUTPUT);   // động cơ trái - lùi
+pinMode(11,OUTPUT);   // động cơ phải - tiến
+pinMode(10,OUTPUT);   //động cơ phải - lùi
+Serial3.begin(9600);
+Serial.begin(9600);
+Dabble.begin(9600);  
+
+}
+ 
+void loop() {
+  char b;
+Dabble.processInput(); 
+Serial.print("KeyPressed: ");
+////////////// GamePad Dabble
+if(Serial3.available()){
+  b = Serial3.read();
+  Serial3.println(b);
+}
+if(Serial.available()){
+  b = Serial.read();
+  Serial.println(b);
+}
+ ////////////// Dau xe la huong cua noi gan Pin 
+if(b == 'F' || b == "U" || GamePad.isUpPressed() ){            // tiến
+  Tien();
+}
+ 
+else if(b == 'B' || b == "D" || GamePad.isDownPressed() ){      // lùi
+  Lui();
+}
+ 
+else if(b == 'R'  || GamePad.isRightPressed()  ){      // rẽ phải
+  Trai();
+}
+ 
+else if(b == 'L'  || GamePad.isLeftPressed() ){      //rẽ trái
+  Phai();
+}
+
+else if(b == 'X' || GamePad.isCirclePressed() ){    /////Quay vòng tròn theo hướng trái sang phải
+  VongTronPhai();
+}
+else if(b == 'Y' || GamePad.isSquarePressed()){     //// quay vòng tròn phải sang trái
+  VongTronTrai();
+}
+else if(b == 'S'){      // Dừng di chuyển
+  Dung(); ///Arduino Car
+}
+else{
+  Dung();  // Dabble
+}
+/////////////////////////////////
+int a = GamePad.getAngle();  
+  Serial.print("Angle: ");
+  Serial.print(a);
+  Serial.print('\t');
+  int e = GamePad.getRadius();
+  Serial.print("Radius: ");
+  Serial.print(e);
+  Serial.print('\t');
+  float c = GamePad.getXaxisData();
+  Serial.print("x_axis: ");
+  Serial.print(c);
+  Serial.print('\t');
+  float d = GamePad.getYaxisData();
+  Serial.print("y_axis: ");
+  Serial.println(d);
+  Serial.println();
+delay(50);
+}
+void Tien(){
+  digitalWrite(13,HIGH);
+  digitalWrite(11,HIGH);
+  Serial.print("TIEN");
+}
+void Lui(){
+  digitalWrite(12,HIGH);
+  digitalWrite(10,HIGH);
+  Serial.print("LUI");
+}
+void Trai(){
+  digitalWrite(13,HIGH);
+  Serial.print("TRAI");
+}
+void Phai(){
+  digitalWrite(11,HIGH);
+  Serial.print("PHAI");
+}
+void VongTronPhai(){
+  digitalWrite(13,HIGH);
+  digitalWrite(10, HIGH);
+  Serial.print("Vong Tron Phai");
+}
+void VongTronTrai(){
+  digitalWrite(12,HIGH);
+  digitalWrite(11, HIGH);
+  Serial.print("Vong Tron Trai");
+}
+void Dung(){
+    Serial.println("Dung");
+    digitalWrite(13,LOW);
+    digitalWrite(12,LOW);
+    digitalWrite(11,LOW);
+    digitalWrite(10,LOW);
+}
